@@ -127,11 +127,14 @@ const HomeScreen: React.FC = () => {
     () => getRoleVisualTheme(profileData),
     [profileData],
   );
-  const supervisorLastName = (
-    profileData?.headOfDepartmentLastName ||
-    profileData?.headOfDepartmentFirstName ||
-    ''
-  ).trim();
+  const supervisorName = [
+    profileData?.headOfDepartmentFirstName,
+    profileData?.headOfDepartmentLastName,
+  ]
+    .map(part => (part || '').trim())
+    .filter(Boolean)
+    .map(capitalizeFirstLetter)
+    .join(' ');
 
   const pendingSignatureCount =
     dashboardData?.actionRequired?.awaitingSignatureCount ?? 0;
@@ -300,14 +303,14 @@ const HomeScreen: React.FC = () => {
                   ? `Dr. ${capitalizeFirstLetter(doctorName)}`
                   : capitalizeFirstLetter(doctorName)}
               </AppText>
-              {roleTheme.roleKey === 'intern' && !!supervisorLastName ? (
+              {roleTheme.roleKey === 'intern' && !!supervisorName ? (
                 <AppText
                   size={getScaleSize(11)}
                   font={FONTS.Inter.Medium}
                   color={roleTheme.badgeText}
                   numberOfLines={1}
                 >
-                  Dr. {capitalizeFirstLetter(supervisorLastName)}
+                  Dr. {supervisorName}
                 </AppText>
               ) : null}
             </View>

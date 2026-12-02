@@ -16,6 +16,8 @@ import {
   Header,
 } from '../../../components';
 import RequestCardDoctor from '../../../components/RequestCardDoctor';
+import { ActionSheetRef } from 'react-native-actions-sheet';
+import { PreRequestDetailSheet } from '../../../components/ActionSheets';
 import { COLORS, FONTS } from '../../../utils';
 import { getScaleSize } from '../../../utils/scaleSize';
 import { STRING } from '../../../constant';
@@ -41,6 +43,7 @@ const InternFormsScreen: React.FC = () => {
   const [filter, setFilter] = useState<FilterType>('all');
   const [pagination, setPagination] = useState<any>(null);
   const currentPageRef = useRef(1);
+  const preRequestDetailSheetRef = useRef<ActionSheetRef>(null);
 
   const fetchInternForms = useCallback(
     async (page = 1, options?: { isRefresh?: boolean; isLoadMore?: boolean }) => {
@@ -153,6 +156,10 @@ const InternFormsScreen: React.FC = () => {
         providerName={providerName}
         showAssignedProvider={true}
         onPress={() => {
+          if (isPreReq) {
+            (preRequestDetailSheetRef.current as any)?.show(item);
+            return;
+          }
           NavigationService.navigate(SCREENS.FORM_REVIEW_SCREEN, {
             request: item,
             viewOnly: true,
@@ -244,6 +251,7 @@ const InternFormsScreen: React.FC = () => {
           }
         />
       )}
+      <PreRequestDetailSheet ref={preRequestDetailSheetRef} />
     </AppSafeAreaView>
   );
 };
