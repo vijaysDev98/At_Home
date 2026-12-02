@@ -36,6 +36,7 @@ import { toastConfig } from './src/constant/toastConfig';
 import notifee, { AndroidImportance } from '@notifee/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DocFormSubmittedModal, NotificationActionOverlay } from './src/components';
+import { GlobalLoaderHost } from './src/components/AppLoader';
 
 const AppContent = () => {
   // Sync language between Redux and i18n
@@ -46,6 +47,7 @@ const AppContent = () => {
       <RootNavigation />
       <DocFormSubmittedModal />
       <NotificationActionOverlay />
+      <GlobalLoaderHost />
       <Toast config={toastConfig} />
     </>
   );

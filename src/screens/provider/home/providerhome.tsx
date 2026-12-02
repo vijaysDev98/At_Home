@@ -182,6 +182,12 @@ const ProviderHome: React.FC = () => {
     NavigationService.navigate(SCREENS.ORDER_AMBULANCE);
   }, []);
 
+  const handleSearchLiberalNursing = useCallback(() => {
+    NavigationService.navigate(SCREENS.ORDER_AMBULANCE, {
+      category: 'liberalNursing',
+    });
+  }, []);
+
   const handleOpenPharmacyAssistant = useCallback(() => {
     NavigationService.navigate(SCREENS.PHARMACY_AI_CHAT);
   }, []);
@@ -308,6 +314,35 @@ const ProviderHome: React.FC = () => {
               />
             </TouchableOpacity>
           </View>
+
+          <TouchableOpacity
+            activeOpacity={0.9}
+            style={[styles.quickFeatureCard, styles.quickFeatureCardMint, styles.quickFeatureCardWide]}
+            onPress={handleSearchLiberalNursing}
+            accessibilityRole="button"
+            accessibilityLabel={t(STRING.homeSearchLiberalNursing)}
+          >
+            <Image
+              source={IMAGES.ic_home_card_nursing}
+              style={styles.quickFeatureIcon}
+            />
+            <View style={styles.quickFeatureLabelWrap}>
+              <AppText
+                size={getScaleSize(12)}
+                font={FONTS.Inter.Bold}
+                color={COLORS._1A1D1F}
+                align="center"
+                style={styles.quickFeatureLabel}
+                numberOfLines={3}
+              >
+                {t(STRING.homeSearchLiberalNursing)}
+              </AppText>
+            </View>
+            <Image
+              source={IMAGES.arrow_right}
+              style={styles.quickFeatureChevron}
+            />
+          </TouchableOpacity>
 
           {/* Recent Queue Section */}
           <View style={[styles.sectionHeader, { marginTop: getScaleSize(24) }]}>
@@ -612,10 +647,26 @@ const styles = StyleSheet.create({
   quickFeatureCardPurple: {
     backgroundColor: '#F2F0FF',
   },
+  quickFeatureCardMint: {
+    backgroundColor: '#E8F8EF',
+  },
+  quickFeatureCardWide: {
+    flex: 0,
+    width: '100%',
+    minHeight: getScaleSize(88),
+    flexDirection: 'row',
+    marginTop: getScaleSize(10),
+    paddingHorizontal: getScaleSize(16),
+    gap: getScaleSize(12),
+  },
   quickFeatureIcon: {
     width: getScaleSize(72),
     height: getScaleSize(72),
     resizeMode: 'contain',
+  },
+  quickFeatureIconCompact: {
+    width: getScaleSize(48),
+    height: getScaleSize(48),
   },
   quickFeatureLabelWrap: {
     flex: 1,

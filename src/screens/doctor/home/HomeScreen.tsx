@@ -39,14 +39,14 @@ import FastImage from 'react-native-fast-image';
 import { useChatUnreadBadge } from '../../../hooks/useChatUnreadBadge';
 import { SHOW_TOAST } from '../../../constant';
 import { loadLastProcessedPatient } from '../../../actions/patient/patientAction';
-import { formatEuro } from '../../../services/healthcareImpactService';
+import HealthcareSavingsCard, {
+  DashboardHealthcareImpactSummary,
+  mapDashboardImpactToCardProps,
+} from '../../../components/doctor/HealthcareSavingsCard';
 import {
   getRoleVisualTheme,
   isCareCoordinatorProfile,
 } from '../../../constant/getRole';
-
-/** Healthcare impact savings card — hidden until product rules are finalized. */
-const SHOW_HEALTHCARE_IMPACT_CARD_ON_HOME = false;
 
 // Dashboard interfaces
 interface DashboardRequestsOverview {
@@ -65,12 +65,7 @@ interface DashboardPatients {
   totalPatients: number;
 }
 
-interface DashboardHealthcareImpact {
-  cumulativeSavingsEuro?: number;
-  cumulativeEligibleDays?: number;
-  eventCount?: number;
-  lastContributionSavingsEuro?: number;
-}
+type DashboardHealthcareImpact = DashboardHealthcareImpactSummary;
 
 interface DashboardData {
   requestsOverview?: DashboardRequestsOverview;
@@ -115,6 +110,8 @@ const HomeScreen: React.FC = () => {
   const homeBtnHeight = homeBtnWidth / homeBtnAspect;
   const dispatch = useDispatch<AppDispatch>();
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
+  const [dashboardLoading, setDashboardLoading] = useState<boolean>(true);
+  const [dashboardError, setDashboardError] = useState<string | null>(null);
   const [unreadCount, setUnreadCount] = useState<number>(0);
   const unreadChatCount = useChatUnreadBadge();
   const [refreshing, setRefreshing] = useState(false);
@@ -144,18 +141,15 @@ const HomeScreen: React.FC = () => {
     ? t(STRING.homeNewActionToComplete)
     : t(STRING.homeNoActionToComplete);
   const showActionRequiredCard = Boolean(dashboardData) && !isCareCoordinator;
-  const cumulativeSavingsEuro =
-    dashboardData?.healthcareImpact?.cumulativeSavingsEuro ?? 0;
-
-  useFocusEffect(
-    useCallback(() => {
-      fetchDashboardData();
-      dispatch(fetchProfile());
-      dispatch(loadLastProcessedPatient());
-    }, [dispatch]),
+  // Savings attributed to the authenticated user (Doctor, Intern or Care Coordinator) by the backend.
+  const healthcareSavingsCardProps = mapDashboardImpactToCardProps(
+    Boolean(dashboardData),
+    dashboardData?.healthcareImpact,
   );
 
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = useCallback(async () => {
+    setDashboardError(null);
+    setDashboardLoading(true);
     try {
       const [response, count] = await Promise.all([
         dashboardApi.getDashboardOverview(20, 500),
@@ -164,14 +158,26 @@ const HomeScreen: React.FC = () => {
 
       if (response.success && response.data) {
         setDashboardData(response.data);
+      } else {
+        setDashboardError(response.message || 'Unable to load healthcare savings.');
       }
       setUnreadCount(count);
     } catch (error) {
       console.log('Error fetching dashboard data:', error);
+      setDashboardError('Unable to load healthcare savings.');
     } finally {
+      setDashboardLoading(false);
       dispatch(setLoading(false));
     }
-  };
+  }, [dispatch]);
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchDashboardData();
+      dispatch(fetchProfile());
+      dispatch(loadLastProcessedPatient());
+    }, [dispatch, fetchDashboardData]),
+  );
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -179,7 +185,7 @@ const HomeScreen: React.FC = () => {
     dispatch(fetchProfile());
     dispatch(loadLastProcessedPatient());
     setRefreshing(false);
-  }, [dispatch]);
+  }, [dispatch, fetchDashboardData]);
 
   const handleOpenActionServices = () => {
     NavigationService.navigate(SCREENS.DOCTOR_HOME_SERVICES);
@@ -619,51 +625,13 @@ const HomeScreen: React.FC = () => {
             />
           </TouchableOpacity>
 
-          {SHOW_HEALTHCARE_IMPACT_CARD_ON_HOME && !isCareCoordinator ? (
-            <TouchableOpacity
-              activeOpacity={0.9}
-              onPress={() => NavigationService.navigate(SCREENS.HEALTHCARE_IMPACT)}
-              style={styles.healthcareImpactCard}
-              accessibilityRole="button"
-              accessibilityLabel={t(STRING.healthcareImpactCardTitle)}
-            >
-              <View style={styles.healthcareImpactIconWrap}>
-                <Image
-                  source={IMAGES.ic_healthcare_impact_graph}
-                  style={styles.healthcareImpactIcon}
-                />
-              </View>
-              <View style={styles.healthcareImpactTextWrap}>
-                <AppText
-                  size={getScaleSize(13)}
-                  font={FONTS.Inter.Bold}
-                  color={COLORS._1A1D1F}
-                  numberOfLines={2}
-                >
-                  {t(STRING.healthcareImpactCardTitle)}
-                </AppText>
-                <AppText
-                  size={getScaleSize(11)}
-                  font={FONTS.Inter.Medium}
-                  color={COLORS._6F767E}
-                  numberOfLines={2}
-                  style={{ marginTop: getScaleSize(4) }}
-                >
-                  {t(STRING.healthcareImpactCardSubtitle)}
-                </AppText>
-              </View>
-              <View style={styles.healthcareImpactBadge}>
-                <AppText
-                  size={getScaleSize(11)}
-                  font={FONTS.Inter.Bold}
-                  color={COLORS._48B02C}
-                >
-                  {formatEuro(cumulativeSavingsEuro)}
-                </AppText>
-              </View>
-              <Image source={IMAGES.arrow_right} style={styles.lastPatientChevron} />
-            </TouchableOpacity>
-          ) : null}
+          <HealthcareSavingsCard
+            {...healthcareSavingsCardProps}
+            loading={dashboardLoading && !dashboardData}
+            error={!dashboardData ? dashboardError : null}
+            onRetry={fetchDashboardData}
+            accentColor={roleTheme.accentColor}
+          />
 
           {/* Centered Floating CALL Button */}
           <View style={styles.callButtonContainer}>

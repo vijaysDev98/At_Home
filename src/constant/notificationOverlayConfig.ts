@@ -315,10 +315,12 @@ export function resolveOverlayKey(data: any): string | null {
   const info = extractNotificationInfo(data);
   const typeLower = info.type.toLowerCase();
 
-  // Registration / intern approval notifications must never open the form-signature popup
+  // Registration / intern approval / already-signed notifications must never open the Sign Now popup
   if (
     typeLower.includes('registration') ||
-    typeLower === 'internvalidation'
+    typeLower === 'internvalidation' ||
+    typeLower.includes('formsigned') ||
+    typeLower === 'signed'
   ) {
     return null;
   }

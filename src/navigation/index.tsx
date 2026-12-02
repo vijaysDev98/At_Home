@@ -74,7 +74,9 @@ export type RootStackParamList = {
   Alerts: undefined;
   ProvidersCallList: undefined;
   ProviderDetail: { provider: Provider; hideFooterActions?: boolean };
-  OrderAmbulance: undefined;
+  OrderAmbulance:
+    | { category?: 'ambulance' | 'liberalNursing' }
+    | undefined;
   OtpVerification: { email?: string; isForgotPassword?: boolean } | undefined;
   ResetPassword:
   | {

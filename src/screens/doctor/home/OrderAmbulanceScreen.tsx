@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import Geolocation from '@react-native-community/geolocation';
+import { useRoute } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../redux/store';
@@ -37,7 +38,7 @@ type NearbyPlace = {
   longitude: number | null;
   distanceMeters: number | null;
   mapsUrl: string;
-  kind: 'hospital' | 'ambulance';
+  kind: 'hospital' | 'ambulance' | 'liberalNursing';
 };
 
 const dial = (phone: string) => {
@@ -73,13 +74,16 @@ const readPosition = () =>
   new Promise<{ latitude: number; longitude: number }>((resolve, reject) => {
     Geolocation.getCurrentPosition(
       position => {
-        resolve({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-        });
+        const lat = position?.coords?.latitude;
+        const lng = position?.coords?.longitude;
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+          reject(new Error('Invalid location coordinates'));
+          return;
+        }
+        resolve({ latitude: lat, longitude: lng });
       },
       error => reject(error),
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
     );
   });
 
@@ -101,6 +105,8 @@ const requestLocationAccess = async () => {
 
 const OrderAmbulanceScreen: React.FC = () => {
   const { t } = useTranslation();
+  const route = useRoute<any>();
+  const isLiberalNursing = route.params?.category === 'liberalNursing';
   const { userData } = useSelector((state: RootState) => state.login);
   const { profileData } = useSelector((state: RootState) => state.profile);
   const userId = userData?._id || userData?.id || profileData?.id || '';
@@ -147,6 +153,7 @@ const OrderAmbulanceScreen: React.FC = () => {
         const response: any = await getNearbyPlacesService(
           position.latitude,
           position.longitude,
+          isLiberalNursing ? 'liberalNursing' : 'ambulance',
         );
 
         if (response?.status === false) {
@@ -164,15 +171,26 @@ const OrderAmbulanceScreen: React.FC = () => {
         setDetectedCountry(response?.data?.data?.country || null);
       } catch (error: any) {
         setPlaces([]);
+        setDetectedCountry(null);
         const denied = error?.code === 1;
         setLocationDenied(denied);
         setHasError(!denied);
+        SHOW_TOAST(
+          denied
+            ? t(
+                isLiberalNursing
+                  ? STRING.nearbyLiberalNursingLocation
+                  : STRING.nearbyLocationNeeded,
+              )
+            : error?.message || t(STRING.somethingWentWrong),
+          'error',
+        );
       } finally {
         setIsLoading(false);
         setIsRefreshing(false);
       }
     },
-    [loadContacts, t],
+    [isLiberalNursing, loadContacts, t],
   );
 
   useEffect(() => {
@@ -189,7 +207,7 @@ const OrderAmbulanceScreen: React.FC = () => {
         id: place.id,
         name: place.name,
         phone: place.phone,
-        category: 'ambulance',
+        category: isLiberalNursing ? 'liberalNursing' : 'ambulance',
       });
       loadContacts();
     } catch (e) {
@@ -211,9 +229,11 @@ const OrderAmbulanceScreen: React.FC = () => {
   const renderPlace = ({ item }: { item: NearbyPlace }) => {
     const distance = formatDistance(item.distanceMeters, t);
     const kindLabel =
-      item.kind === 'ambulance'
-        ? t(STRING.nearbyAmbulance)
-        : t(STRING.nearbyHospital);
+      item.kind === 'liberalNursing'
+        ? t(STRING.nearbyLiberalNursing)
+        : item.kind === 'ambulance'
+          ? t(STRING.nearbyAmbulance)
+          : t(STRING.nearbyHospital);
 
     const contactCount = getContactCountFor(
       contactSummary,
@@ -311,7 +331,17 @@ const OrderAmbulanceScreen: React.FC = () => {
               color="#92400E"
               style={styles.warningText}
             >
-              {t(STRING.ambulanceIndependenceWarning, { count: contactCount })}
+              {t(
+                isLiberalNursing
+                  ? STRING.liberalNursingIndependenceWarning
+                  : STRING.ambulanceIndependenceWarning,
+                {
+                  count: contactCount,
+                  defaultValue: isLiberalNursing
+                    ? STRING.liberalNursingIndependenceWarning
+                    : undefined,
+                },
+              )}
             </AppText>
           </View>
         ) : null}
@@ -352,10 +382,18 @@ const OrderAmbulanceScreen: React.FC = () => {
   };
 
   const emptyMessage = locationDenied
-    ? t(STRING.nearbyLocationNeeded)
+    ? t(
+        isLiberalNursing
+          ? STRING.nearbyLiberalNursingLocation
+          : STRING.nearbyLocationNeeded,
+      )
     : hasError
       ? t(STRING.somethingWentWrong)
-      : t(STRING.nearbyPlacesEmpty);
+      : t(
+          isLiberalNursing
+            ? STRING.nearbyLiberalNursingEmpty
+            : STRING.nearbyPlacesEmpty,
+        );
 
   return (
     <AppSafeAreaView
@@ -364,7 +402,11 @@ const OrderAmbulanceScreen: React.FC = () => {
     >
       <Header
         isBack
-        title={t(STRING.nearbyAmbulancesTitle)}
+        title={t(
+          isLiberalNursing
+            ? STRING.nearbyLiberalNursingTitle
+            : STRING.nearbyAmbulancesTitle,
+        )}
         style={{ paddingHorizontal: getScaleSize(16) }}
       />
 
@@ -385,7 +427,16 @@ const OrderAmbulanceScreen: React.FC = () => {
               color="#78350F"
               style={{ marginTop: 2 }}
             >
-              {t(STRING.ambulanceIndependenceNotice)}
+              {t(
+                isLiberalNursing
+                  ? STRING.liberalNursingIndependenceNotice
+                  : STRING.ambulanceIndependenceNotice,
+                {
+                  defaultValue: isLiberalNursing
+                    ? STRING.liberalNursingIndependenceNotice
+                    : undefined,
+                },
+              )}
             </AppText>
           </View>
           <TouchableOpacity
@@ -398,7 +449,7 @@ const OrderAmbulanceScreen: React.FC = () => {
         </View>
       ) : null}
 
-      {emergency ? (
+      {emergency && !isLiberalNursing ? (
       <View style={styles.emergencyCard}>
         <AppText
           size={getScaleSize(13)}
@@ -447,7 +498,11 @@ const OrderAmbulanceScreen: React.FC = () => {
             font={FONTS.Inter.Medium}
             color={COLORS._6F767E}
           >
-            {t(STRING.nearbySearching)}
+            {t(
+              isLiberalNursing
+                ? STRING.nearbyLiberalNursingSearching
+                : STRING.nearbySearching,
+            )}
           </AppText>
         </View>
       ) : (

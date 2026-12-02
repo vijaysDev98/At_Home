@@ -263,6 +263,7 @@ const FormReviewScreen: React.FC = () => {
 
   const [showUnderReviewModal, setShowUnderReviewModal] = useState(false);
   const hasDismissedReviewModalRef = useRef(false);
+  const justSignedOnScreenRef = useRef(false);
 
   useEffect(() => {
     if (isViewOnlyMode || !isFetched || hasDismissedReviewModalRef.current) return;
@@ -481,6 +482,12 @@ const FormReviewScreen: React.FC = () => {
     setIsSigning(false);
   };
 
+  const handleSignatureCompleted = useCallback(async () => {
+    justSignedOnScreenRef.current = true;
+    hasDismissedReviewModalRef.current = false;
+    await fetchServiceRequestDetails({ silent: true });
+  }, [fetchServiceRequestDetails]);
+
   return (
     <AppSafeAreaView
       edges={['top', 'bottom']}
@@ -638,6 +645,7 @@ const FormReviewScreen: React.FC = () => {
                 >
                   {serviceId && (
                     <ServiceFormRenderer
+                      key={`${serviceId}-${requestData?.formStatus || ''}-${requestData?.updatedAt || ''}`}
                       formRef={formRef}
                       serviceId={serviceId || ''}
                       initialData={requestData}
@@ -661,7 +669,7 @@ const FormReviewScreen: React.FC = () => {
                 hideUI
                 requestData={requestData}
                 patientData={patientData}
-                onSignatureCompleted={fetchServiceRequestDetails}
+                onSignatureCompleted={handleSignatureCompleted}
                 onSigningStart={handleSigningStart}
                 onSigningEnd={handleSigningEnd}
                 onGoBack={handleGoBack}
@@ -749,6 +757,10 @@ const FormReviewScreen: React.FC = () => {
         onClose={() => {
           hasDismissedReviewModalRef.current = true;
           setShowUnderReviewModal(false);
+          if (justSignedOnScreenRef.current) {
+            justSignedOnScreenRef.current = false;
+            handleGoBack();
+          }
         }}
       />
       <SelectDoctorSheet

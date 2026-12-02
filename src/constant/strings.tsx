@@ -151,6 +151,7 @@ export const STRING = {
   homeRecentlyConnectedProviders: 'Recently connected providers',
   homeYourTreatedPatients: 'Your treated patients',
   homeOrderAmbulance: 'Order an ambulance',
+  homeSearchLiberalNursing: 'Liberal nursing firms',
   healthcareImpactCardTitle: 'Estimated healthcare cost savings',
   healthcareImpactCardSubtitle: 'View the details and your contribution',
   healthcareImpactScreenTitle: 'Healthcare economic impact',
@@ -163,6 +164,20 @@ export const STRING = {
   healthcareImpactLastContribution: 'Last contribution',
   healthcareImpactDaysCount: '{{count}} days',
   healthcareImpactRequestRef: 'Request {{ref}}',
+  healthcareImpactHomeTitle: 'Your Positive Impact on Healthcare',
+  healthcareImpactHomeSubtitle: 'Understanding the value of your clinical decisions.',
+  healthcareImpactTotalSavingsLabel: 'Total estimated healthcare savings',
+  healthcareImpactEquivalentDays: 'Estimated equivalent hospital days',
+  healthcareImpactEligiblePrescriptions: 'Eligible prescriptions',
+  healthcareImpactLatestContribution: 'Latest contribution: {{amount}}',
+  healthcareImpactHomeDisclaimer:
+    'These figures are indicative estimates based on reference daily costs and assumed equivalent hospital days. They do not represent audited financial savings or confirmed hospital admissions avoided. Clinical decisions must always be based on patient needs.',
+  healthcareImpactLoading: 'Loading estimated savings...',
+  healthcareImpactLoadError: 'Unable to load estimated savings.',
+  healthcareImpactUnavailable: 'Estimated savings are currently unavailable.',
+  healthcareImpactEmpty:
+    'No eligible signed prescriptions yet. Estimated savings appear after successful signing.',
+  healthcareImpactRetry: 'Retry',
   ambulanceStaff: 'Ambulance Staff',
   searchAmbulanceStaffPlaceholder: 'Search ambulance staff',
   nearbyEmergencyNote: 'For a medical emergency, call {{number}}.',
@@ -176,6 +191,12 @@ export const STRING = {
   nearbyDirections: 'Directions',
   nearbyHospital: 'Hospital',
   nearbyAmbulance: 'Ambulance',
+  nearbyLiberalNursingTitle: 'Nearby liberal nursing firms',
+  nearbyLiberalNursingSearching: 'Looking for nearby liberal nursing firms...',
+  nearbyLiberalNursingEmpty: 'No liberal nursing firms found nearby.',
+  nearbyLiberalNursingLocation:
+    'Location access is needed to find nearby liberal nursing firms.',
+  nearbyLiberalNursing: 'Liberal nursing',
   nearbyDistanceMeters: '{{count}} m away',
   nearbyDistanceKm: '{{count}} km away',
   homeCommunityPharmacies:
@@ -1223,6 +1244,10 @@ export const STRING = {
   contactedThisWeekSingular: 'contactedThisWeekSingular',
   ambulanceIndependenceWarning: 'ambulanceIndependenceWarning',
   ambulanceIndependenceNotice: 'ambulanceIndependenceNotice',
+  liberalNursingIndependenceWarning:
+    'You have already contacted this liberal nursing firm {{count}} times in the past 7 days. To preserve your professional independence, we encourage you to diversify your selection.',
+  liberalNursingIndependenceNotice:
+    'To preserve your professional independence, we encourage you to diversify your selection of liberal nursing firms.',
   commercialIndependenceReminder: 'commercialIndependenceReminder',
   weHaveContactedProvider: 'weHaveContactedProvider',
   homeCareRequestUnderReview: 'homeCareRequestUnderReview',

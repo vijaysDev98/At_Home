@@ -11,9 +11,15 @@ export type HealthcareImpactEvent = {
 };
 
 export type HealthcareImpactData = {
+  available?: boolean;
+  currency?: string;
   cumulativeSavingsEuro: number;
   cumulativeEligibleDays: number;
+  /** Distinct eligible prescriptions (eventCount is the backward-compatible alias). */
+  eligiblePrescriptionCount?: number;
   eventCount: number;
+  disclaimer?: string;
+  lastUpdatedAt?: string | null;
   tariffs?: {
     hospitalDailyEuro: number;
     homeDailyEuro: number;
@@ -54,7 +60,9 @@ export const healthcareImpactApi = {
   },
 };
 
-export const formatEuro = (amount: number): string => {
-  const value = Math.round(Number(amount) || 0);
+/** EUR display with safe numeric sanitisation (NaN, Infinity, null and negatives render as €0). */
+export const formatEuro = (amount: number | null | undefined): string => {
+  const n = Number(amount);
+  const value = Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
   return `€${value.toLocaleString('fr-FR')}`;
 };

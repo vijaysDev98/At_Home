@@ -136,6 +136,7 @@ export const IMAGES = {
   ic_home_card_patients: require('./ic_home_card_patients.png'),
   ic_home_card_ambulance: require('./ic_home_card_ambulance.png'),
   ic_home_card_pharmacy: require('./ic_home_card_pharmacy.png'),
+  ic_home_card_nursing: require('./ic_home_card_nursing.png'),
   overlay_care_accepted: require('./overlay_care_accepted.png'),
   overlay_care_accepted_en: require('./overlay_care_accepted_en.png'),
   overlay_care_accepted_fr: require('./overlay_care_accepted_fr.png'),

@@ -139,6 +139,23 @@ export function setupForegroundHandler(): () => void {
       );
 
       if (overlayKey && isDoctor) {
+        // Never show "Sign Now" overlay if the request is already signed
+        if (overlayKey === 'formSignature' && info.requestId) {
+          try {
+            const { serviceRequestApi } = await import(
+              '../services/serviceRequestApi'
+            );
+            const liveReq = await serviceRequestApi.getServiceRequestDetails(
+              info.requestId,
+              { silent: true },
+            );
+            if (liveReq?.formStatus === 'signed') {
+              return;
+            }
+          } catch {
+            // If check fails, fall through to default overlay behavior
+          }
+        }
         store.dispatch(
           showNotificationOverlay({
             type: overlayKey,

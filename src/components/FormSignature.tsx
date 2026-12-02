@@ -192,21 +192,24 @@ const FormSignature = React.forwardRef<FormSignatureHandle, FormSignatureProps>(
       try {
         await serviceRequestApi.releaseFormLock(id);
       } catch {
-        // Non-fatal — proceed with navigation even if lock release fails
+        // Non-fatal — proceed even if lock release fails
       }
       SHOW_TOAST(t(STRING.documentSignedSuccessfully), 'success');
-      onSignatureCompleted?.();
-      // Navigate back first, then turn off the loader so it doesn't
-      // flash off before the screen transition completes
-      if (onGoBack) {
-        onGoBack();
-      } else {
-        NavigationService.goBack();
-      }
-      setTimeout(() => {
+      if (onSignatureCompleted) {
+        await onSignatureCompleted();
         onSigningEnd?.();
         dispatch(setLoading(false));
-      }, 500);
+      } else {
+        if (onGoBack) {
+          onGoBack();
+        } else {
+          NavigationService.goBack();
+        }
+        setTimeout(() => {
+          onSigningEnd?.();
+          dispatch(setLoading(false));
+        }, 300);
+      }
     } else {
       // Polling failed or timed out — just close the loader, stay on screen
       onSigningEnd?.();

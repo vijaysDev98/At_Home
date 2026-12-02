@@ -5,7 +5,7 @@ export interface ProviderContactEvent {
   id: string; // place_id or provider._id
   name: string;
   phone?: string;
-  category?: 'ambulance' | 'provider';
+  category?: 'ambulance' | 'provider' | 'liberalNursing';
   timestamp: number;
 }
 
@@ -35,7 +35,7 @@ export const recordProviderContact = async (
     id: string;
     name: string;
     phone?: string;
-    category?: 'ambulance' | 'provider';
+    category?: 'ambulance' | 'provider' | 'liberalNursing';
   },
 ): Promise<void> => {
   try {

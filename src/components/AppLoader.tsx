@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import {
   ActivityIndicator,
   StyleSheet,
@@ -15,26 +15,25 @@ interface AppLoaderProps {
   signing?: boolean;
 }
 
-const AppLoader: React.FC<AppLoaderProps> = ({
-  visible,
-  signing = false,
-}) => {
+type LoaderEntry = {
+  visible: boolean;
+  signing: boolean;
+};
+
+const activeLoaders = new Map<string, LoaderEntry>();
+const listeners = new Set<() => void>();
+let hostMountedCount = 0;
+
+const notifyListeners = () => {
+  listeners.forEach((listener) => listener());
+};
+
+const LoaderOverlayContent: React.FC<{ signing: boolean }> = ({ signing }) => {
   const { t } = useTranslation();
-
-  if (!visible) {
-    return null;
-  }
-
   return (
-    <View
-      style={styles.container}
-      // Block touches behind the loader while it's visible;
-      // rendered as a View overlay (not RN Modal) to avoid iOS touch-freeze bugs.
-      pointerEvents="auto"
-    >
+    <View style={styles.container} pointerEvents="auto">
       <View style={styles.loaderWrapper}>
         <ActivityIndicator size="large" color={COLORS.primary} />
-
         {signing && (
           <AppText
             style={styles.signingText}
@@ -49,13 +48,76 @@ const AppLoader: React.FC<AppLoaderProps> = ({
   );
 };
 
+/**
+ * Mounted once at the root of App.tsx so any <AppLoader visible /> anywhere
+ * in the tree covers the entire physical screen (above headers, tabs, and safe areas)
+ * without using RN <Modal> (avoids iOS touch-freeze bugs).
+ */
+export const GlobalLoaderHost: React.FC = () => {
+  const [, setTick] = useState(0);
+
+  useEffect(() => {
+    hostMountedCount += 1;
+    const onChange = () => setTick((n) => n + 1);
+    listeners.add(onChange);
+    return () => {
+      hostMountedCount = Math.max(0, hostMountedCount - 1);
+      listeners.delete(onChange);
+    };
+  }, []);
+
+  let anyVisible = false;
+  let anySigning = false;
+  activeLoaders.forEach((entry) => {
+    if (entry.visible) {
+      anyVisible = true;
+      if (entry.signing) anySigning = true;
+    }
+  });
+
+  if (!anyVisible) {
+    return null;
+  }
+
+  return <LoaderOverlayContent signing={anySigning} />;
+};
+
+const AppLoader: React.FC<AppLoaderProps> = ({
+  visible,
+  signing = false,
+}) => {
+  const id = useId();
+
+  useEffect(() => {
+    if (visible) {
+      activeLoaders.set(id, { visible: true, signing });
+    } else {
+      activeLoaders.delete(id);
+    }
+    notifyListeners();
+    return () => {
+      if (activeLoaders.delete(id)) {
+        notifyListeners();
+      }
+    };
+  }, [id, visible, signing]);
+
+  // If GlobalLoaderHost is mounted at the app root, let it render the full-screen overlay.
+  if (hostMountedCount > 0 || !visible) {
+    return null;
+  }
+
+  return <LoaderOverlayContent signing={signing} />;
+};
+
 export default React.memo(AppLoader);
 
 const styles = StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFillObject,
-    zIndex: 9999,
-    backgroundColor: 'transparent',
+    zIndex: 99999,
+    elevation: 99999,
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
     justifyContent: 'center',
     alignItems: 'center',
   },
