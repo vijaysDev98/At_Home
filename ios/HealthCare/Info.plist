@@ -47,14 +47,14 @@
 	<array>
 		<string>_metro._tcp</string>
 	</array>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>At Home uses your location to find nearby ambulance services.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Allow access to your camera to take photos of prescriptions, medical documents, or profile pictures.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>We use Face ID to confirm your identity before signing documents</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>At Home needs access to your local network to load JavaScript from the Metro bundler during development (Fast Refresh).</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>At Home uses your location to find nearby ambulance services.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Allow access to your microphone to record doctor instructions and voice notes.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
